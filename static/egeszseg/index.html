@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Egészség pszichológia</title>
+    <style>
+      :root {
+        --bg: #f7f7f5;
+        --card: #fff;
+        --text: #1f2328;
+        --muted: #6b7075;
+        --border: #e2e2de;
+        --accent: #0f766e;
+        --accent-soft: #e8f3f1;
+        --good: #11703a;
+        --good-bg: #e3f4e8;
+        --bad: #b3261e;
+        --bad-bg: #fce8e6;
+        --warn: #8a5a00;
+        --warn-bg: #fff1d6;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 720px;
+        padding: 32px 16px 56px;
+        font:
+          17px/1.6 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        color: var(--text);
+        background: var(--bg);
+      }
+      h1 {
+        margin: 0 0 20px;
+        font-size: 1.6rem;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+
+      /* Buttons */
+      button {
+        font: inherit;
+        font-weight: 600;
+        padding: 10px 22px;
+        color: #fff;
+        background: var(--accent);
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      button:hover {
+        opacity: 0.9;
+      }
+      button.secondary {
+        color: var(--accent);
+        background: var(--card);
+      }
+      button.link {
+        padding: 0;
+        font-weight: 500;
+        font-size: 0.9rem;
+        color: var(--muted);
+        background: none;
+        border: 0;
+        text-decoration: underline;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      /* Start screen */
+      .progress-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+      }
+      .meter {
+        height: 6px;
+        margin: 8px 0 24px;
+        background: var(--border);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .meter div {
+        height: 100%;
+        background: var(--good);
+      }
+      .field {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 0;
+        border-top: 1px solid var(--border);
+      }
+      .field input[type="number"] {
+        width: 90px;
+        padding: 6px 10px;
+        font: inherit;
+        text-align: right;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+      .field small {
+        display: block;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      .field input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--accent);
+      }
+
+      /* Quiz screen */
+      .quiz-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 0.85rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      #quitBtn {
+        margin-left: 14px;
+        font-size: 0.85rem;
+      }
+      .timer-bar {
+        height: 3px;
+        margin: 8px 0 20px;
+        background: var(--border);
+      }
+      .timer-bar div {
+        height: 100%;
+        width: 100%;
+        background: var(--accent);
+      }
+      .low #timerText {
+        color: var(--bad);
+      }
+      .low .timer-bar div {
+        background: var(--bad);
+      }
+      .label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .question {
+        margin: 2px 0 16px;
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .option:hover,
+      .option.selected {
+        border-color: var(--accent);
+      }
+      .option.selected {
+        background: var(--accent-soft);
+      }
+      .option input {
+        flex-shrink: 0;
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--accent);
+      }
+      .option .letter {
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .answered .option {
+        cursor: default;
+      }
+      .option.is-correct {
+        background: var(--good-bg);
+        border-color: var(--good);
+        color: var(--good);
+      }
+      .option.is-wrong {
+        background: var(--bad-bg);
+        border-color: var(--bad);
+        color: var(--bad);
+      }
+      .option.is-missed {
+        background: var(--warn-bg);
+        border-color: var(--warn);
+        color: var(--warn);
+      }
+      .feedback {
+        margin-top: 14px;
+        font-weight: 600;
+      }
+
+      /* Results */
+      .score {
+        text-align: center;
+        margin-bottom: 16px;
+      }
+      .ring {
+        position: relative;
+        width: 140px;
+        height: 140px;
+        margin: 0 auto 12px;
+      }
+      .ring svg {
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+      }
+      .ring circle {
+        fill: none;
+        stroke-width: 10;
+      }
+      .ring .track {
+        stroke: var(--border);
+      }
+      .ring .excellent {
+        stroke: var(--good);
+      }
+      .ring .good {
+        stroke: var(--accent);
+      }
+      .ring .needs-work {
+        stroke: var(--warn);
+      }
+      .ring-text {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .ring-text strong {
+        font-size: 1.6rem;
+      }
+      .score-message {
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+      .score .actions {
+        justify-content: center;
+      }
+
+      .review {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .review-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        font-weight: 600;
+      }
+      .badge {
+        flex-shrink: 0;
+        min-width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        color: #fff;
+        background: var(--bad);
+      }
+      .badge.correct {
+        background: var(--good);
+      }
+      .badge.partial {
+        background: var(--warn);
+      }
+      .section-title {
+        margin: 12px 0 4px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .line {
+        display: flex;
+        gap: 8px;
+        padding: 6px 10px;
+        margin-bottom: 4px;
+        border-radius: 6px;
+      }
+      .line b {
+        width: 1.2em;
+        flex-shrink: 0;
+        text-align: center;
+      }
+      .line.good {
+        background: var(--good-bg);
+        color: var(--good);
+      }
+      .line.bad {
+        background: var(--bad-bg);
+        color: var(--bad);
+      }
+      .line.warn {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Egészség pszichológia</h1>
+
+    <!-- Start screen -->
+    <section id="startScreen" class="card">
+      <div class="progress-head">
+        <span id="progressText"></span>
+        <button id="resetBtn" class="link" type="button">
+          Haladás törlése
+        </button>
+      </div>
+      <div class="meter"><div id="progressBar"></div></div>
+
+      <form id="startForm">
+        <label class="field">
+          <span>Kérdések száma</span>
+          <input id="countInput" type="number" min="1" required />
+        </label>
+        <label class="field">
+          <span
+            >Időkorlát kérdésenként (mp)<small>0 = nincs időkorlát</small></span
+          >
+          <input id="timeInput" type="number" min="0" max="600" required />
+        </label>
+        <label class="field">
+          <span
+            >Válaszok keverése<small
+              >A válaszlehetőségek sorrendje minden alkalommal más</small
+            ></span
+          >
+          <input id="shuffleInput" type="checkbox" />
+        </label>
+        <label class="field">
+          <span
+            >Gyakorló mód<small
+              >A helyes válasz rögtön a kérdés után látszik</small
+            ></span
+          >
+          <input id="practiceInput" type="checkbox" />
+        </label>
+        <div class="actions"><button type="submit">Kezdés</button></div>
+      </form>
+    </section>
+
+    <!-- Question screen -->
+    <section id="quizScreen" class="card" hidden>
+      <div class="quiz-head">
+        <span id="counter"></span>
+        <span>
+          <span id="timerText"></span>
+          <button id="quitBtn" class="link" type="button">Újrakezdés</button>
+        </span>
+      </div>
+      <div class="timer-bar" id="timerBar"><div></div></div>
+      <div class="label" id="qLabel"></div>
+      <div class="question" id="qText"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback" hidden></div>
+      <div class="actions"><button id="mainBtn" type="button"></button></div>
+    </section>
+
+    <!-- Results screen -->
+    <section id="resultScreen" hidden>
+      <div class="card score" id="scoreCard"></div>
+      <div class="review" id="review"></div>
+    </section>
+
+    <script>
+      const STORAGE_KEY = "usedQuestions_egeszseg_pszichologia";
+      const RAW_QUESTIONS = [
+      {"type":"Többszörös választás","question":"Mely elemeket tartalmazza a WHO 1946-os egészségdefiníciója?","choices":["A teljes fizikai jól-lét állapota","A mentális jól-lét állapota","A szociális jól-lét állapota","A gazdasági vonatkozások"],"answer":["A","B","C"]},
+      {"type":"Egyetlen választás","question":"Az egészségért felelős tényezők megoszlása szerint mekkora a módosítható viselkedés részesedése?","choices":["10%","20%","30%","40%"],"answer":["D"]},
+      {"type":"Egyetlen választás","question":"Az egészségért felelős tényezők közül melyiknek a legkisebb a részesedése (10%)?","choices":["Genetika","Egészségügyi ellátás","Viselkedés","Egyéb faktorok"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Kitől származik az a definíció, amely szerint az egészségpszichológia a pszichológia tudományának speciális oktatási, tudományos és szakmai hozzájárulása az egészségmegőrzés, a prevenció, a kezelés és az egészségpolitika formálása terén?","choices":["WHO, 1984","Marks, 2006","Matarazzo, 1982","Engel, 1977"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Az egészségpszichológia alkalmazási szintjei közül melyik felel meg az egészségpolitikának?","choices":["Mikroszint","Mezoszint","Makroszint","Intézményi szint"],"answer":["C"]},
+      {"type":"Többszörös választás","question":"Melyek tartoznak az egészségpszichológia területei közé?","choices":["Klinikai egészségpszichológia","Kritikai egészségpszichológia","Forenzikus egészségpszichológia","Közösségi egészségpszichológia"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a bio-pszicho-szociális modellre?","choices":["A három szint hatása egyszerűen összeadódik","A szintek súlyozása esetfüggő, és a modell nem ad felmentést a szomatikus kivizsgálás alól","Eredeti megfogalmazása Engel 1977-es Science-cikkéhez köthető","Szigorúan cáfolható elmélet, amelynek státusza szakmailag nem vitatott"],"answer":["B","C"]},
+      {"type":"Többszörös választás","question":"A bio-pszicho-szociális modellben mely tényezők tartoznak a pszichológiai szinthez?","choices":["Katasztrofizálás","Adherencia","Komorbiditás","Stigma"],"answer":["A","B"]},
+      {"type":"Egyetlen választás","question":"A modellek összehasonlítása szerint melyik megközelítés a tanult maladaptív viselkedésekben látja a diszfunkció okát?","choices":["Pszichoanalitikus","Behaviorista","Kognitív","Egzisztencialista"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Melyik modellben megfigyelő a szakember szerepe, a terápiás eszköz a vissza-tükrözés, a cél pedig az önaktualizáció?","choices":["Pszichoanalitikus","Kognitív","Humanisztikus","Egzisztencialista"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Mit jelöl az incidencia?","choices":["Az adott időpontban a betegségben élők arányát a teljes populációhoz viszonyítva","Egy adott időszak alatt újonnan kialakult esetek számát a populációban","Két vagy több rendellenesség egyidejű fennállását egy személynél","Egy betegséghez kapcsolódó negatív társadalmi címkézést"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a komorbiditásra?","choices":["Szinonimája a társbetegség","Kettő vagy több rendellenesség egy időben történő fellépése egy személynél","Egy adott időszakban újonnan kialakult esetek száma","Általában 100 000 főre vetített gyakorisági mutató"],"answer":["A","B"]},
+      {"type":"Többszörös választás","question":"Melyek szerepelnek a szuicidum kockázati tényezői között?","choices":["Korábbi öngyilkossági kísérlet","Otthon tartott lőfegyver","Férfiaknál több a befejezett öngyilkosság","65 év alatt több a kísérlet"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a hazai öngyilkossági adatokra?","choices":["1993-ban a hazai ráta 40 fő/100 000 lakos volt","2020-ban a hazai ráta 17,1 fő/100 000 lakos volt","Az elmúlt években naponta 5-7 ember követett el befejezett öngyilkosságot","2020-ban a hazai ráta alacsonyabb volt az EU-átlagnál"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások jellemzik a „cry for help” jelenséget?","choices":["Elsődleges célja minden esetben a halál","A személy vívódását, ambivalens érzéseit tükrözi","Elsődleges célja a figyelemfelkeltés, segítségkérés vagy a környezet bevonása","Kizárólag verbális kommunikáció formájában jelenik meg"],"answer":["B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások szerepelnek a belépési szabályok között?","choices":["Pszichiátriai szakrendelésre nem kell beutaló","Addiktológiai szakrendelésre beutaló kell","Klinikai szakpszichológiai ellátásra általában kell beutaló","Az azonnali ellátás mindig beutaló nélküli"],"answer":["A","C","D"]},
+      {"type":"Egyetlen választás","question":"Mikor nem kell új beutaló az ismételt (kontroll) ellátáshoz?","choices":["Ha a szakorvos szóban visszarendelte a beteget","Ha a szakorvos ezt írásban rögzítette a dokumentációban","Ha a beteg kéri a kontrollt","Kontrollhoz minden esetben új beutaló kell"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Ki dönt arról, hogy az ellátás azonnali-e?","choices":["A beteg","A háziorvos","A szakrendelés orvosa","A beutaló hiánya önmagában eldönti"],"answer":["C"]},
+      {"type":"Többszörös választás","question":"Melyek tartoznak a beutaló nélkül elérhető szakrendelések körébe?","choices":["Onkológia","Urológia","Klinikai szakpszichológiai szakellátás","Szemészet"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mely párosítások helyesek a négy párhuzamos rendszerre (rendszer – fenntartó/finanszírozó – belépési logika)?","choices":["Egészségügy – NEAK, TB-finanszírozás – betegség, BNO-kód, beutaló","Szociális és gyermekvédelem – tankerület – szülői kérés","Magán és civil – önköltség, egészségpénztár, alapítvány – fizetőképesség, motiváció","Köznevelés – önkormányzat – veszélyeztetettség"],"answer":["A","C"]},
+      {"type":"Egyetlen választás","question":"Mi alkotja az ellátórendszer ötödik, keresztbe fekvő rétegét?","choices":["A telefonos és online krízisellátás","A munkáltatói mentális egészségprogramok","Az egyházi szolgáltatók","A fekvőbeteg-osztályok"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"A triázs első elágazásánál mely elemek jelentenek közvetlen veszélyt?","choices":["Öngyilkossági szándék","Öngyilkossági terv","Súlyos dezorganizáció","Kiégés"],"answer":["A","B","C"]},
+      {"type":"Egyetlen választás","question":"Hova irányítandó a triázs „B” ága szerint az a beteg, akinél pszichotikus tünet, mánia vagy szerelvonás áll fenn, de nincs közvetlen veszély?","choices":["Pszichiátriai vagy addiktológiai szakrendelésre, beutaló nélkül, TAJ-kártyával","Klinikai szakpszichológushoz, háziorvosi beutalóval","Lelki Egészség Központba","A 116-123-as lelki elsősegély-vonalra"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"A triázs „C” ága szerint (gyász, kapcsolati krízis, kiégés) hova irányítható a beteg?","choices":["Háziorvoshoz","Lelki Egészség Központba","Családsegítéshez","Krízisintervenciós osztályra"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak az ellátás öt szintjére?","choices":["A szintek lépcsőfokok, sorrendben kell végighaladni rajtuk","Bárhol be lehet lépni a rendszerbe","Több szint futhat egyszerre","A magán és civil ellátás önálló, ötödik szintet alkot"],"answer":["B","C"]},
+      {"type":"Egyetlen választás","question":"Mi a járóbeteg-szakellátás (2. szint) küszöbe?","choices":["Nincs küszöb","TAJ, olykor csak egy telefon","TAJ + a beutalószabály","Beutaló, labor, TAJ vagy jogi kényszer"],"answer":["C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a 116-123-as lelki elsősegély-szolgálatra?","choices":["0–24 órában, ingyenesen és anonim módon hívható","Képzett önkéntes ügyelő veszi fel","Terápiát nyújt, és közvetlen veszélyben mentőszolgálatként működik","E-mailes elérése is van"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mely krízisvonal–célcsoport párosítások helyesek?","choices":["116-111 (Kék Vonal) – 24 év alattiak","80 505 101 (NANE) – párkapcsolati és családon belüli erőszak","137-37 (Háttér) – LMBTQI-témák","80 414 565 (EMMA) – idős, egyedül élő személyek"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Melyek tartoznak a háziorvos feladatai közé az alacsony küszöbű (1.) szinten?","choices":["Testi okok kizárása","Enyhe–középsúlyos depresszió és szorongás gyógyszeres kezelésének indítása","Keresőképtelenség igazolása","Kötelező gyógykezelés elrendelése"],"answer":["A","B","C"]},
+      {"type":"Egyetlen választás","question":"Az addiktológiai elterelés során legalább milyen hosszú igazolt kezelés szolgál a büntetőeljárás alternatívájaként?","choices":["1 hónap","6 hónap","12 hónap","3 hónap"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a járóbeteg-szakellátásra (2. szint)?","choices":["Pszichiátriai szakrendelésre nem kell beutaló, gondozásba vételhez viszont már igen","A klinikai szakpszichológiai szakrendelésen indikációs interjú után a stáb dönt az ellátásba vételről","A pszichoterápiás ambulanciánál a beutaló megléte garantálja a hozzáférést","Klinikai szakpszichológiai ellátáshoz gyakran pszichiáter szakorvosi beutalót kérnek"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mely feltételek érvényesek a pszichoterápiás osztályra történő jelentkezésre?","choices":["Az első interjúra beutaló nélkül lehet jelentkezni","A felvételhez háziorvosi vagy pszichiátriai beutaló kell","A laboreredmény legfeljebb hat hónapos lehet","Érvényes TAJ szükséges"],"answer":["A","B","D"]},
+      {"type":"Egyetlen választás","question":"Sürgősségi gyógykezelés (Eütv. 199. §) esetén az intézetvezető hány órán belül értesíti a bíróságot, és a bíróság hány órán belül határoz?","choices":["24 óra, illetve 72 óra","72 óra, illetve 24 óra","12 óra, illetve 48 óra","24 óra, illetve 15 nap"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a kötelező gyógykezelésre (Eütv. 200. §)?","choices":["Feltétele a közvetlen veszélyeztető magatartás","A gondozó szakorvosa kezdeményezi","A bíróság 15 napon belül dönt","A bíróság 30 naponként felülvizsgálja"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak az önkéntes intézeti gyógykezelésre?","choices":["A cselekvőképes beteg írásban beleegyezik a felvételbe","A bíróság ekkor is 72 órán belül felülvizsgálja az indokoltságot","Önkéntes felvétel esetén nincs bírósági felülvizsgálat","A felülvizsgálat ezt követően 30 naponként esedékes"],"answer":["A","B","D"]},
+      {"type":"Egyetlen választás","question":"Sürgősségi gyógykezelés esetén ki dönt a veszélyeztető magatartásról?","choices":["A szakértő","A bíróság","Az intézetvezető","A rendőrség"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Mely szakemberek írhatnak fel gyógyszert a fogalmi tisztázás táblázata szerint?","choices":["Klinikai szakpszichológus","Orvos alapvégzettségű pszichoterapeuta","Pszichiáter szakorvos","Mentálhigiénés szakember"],"answer":["B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a szakmák fogalmi tisztázására?","choices":["Az okleveles pszichológus önállóan gyógyító tevékenységet nem végezhet","A klinikai szakpszichológus alapvégzettsége pszichológia MA + 4 éves szakképzés és szakvizsga","A pszichoterapeuta cím önmeghatározáson alapul, nem védett","A mentálhigiénés szakember képesítése gyógyító tevékenységre jogosít"],"answer":["A","B"]},
+      {"type":"Többszörös választás","question":"Mely állapotok esetén szükséges mindenképp pszichiáter az indikációs lista szerint?","choices":["Öngyilkossági szándék, terv vagy korábbi kísérlet","Mánia vagy hipománia gyanúja","Munkahelyi stressz, kiégés","Kognitív hanyatlás, demenciagyanú"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a gyermek- és serdülőellátásra?","choices":["A nevelési tanácsadás nem beutalós és ingyenes","16 év felett a serdülő maga is kérheti a pedagógiai szakszolgálat segítségét","A szakértői bizottság szakvéleménye jogosultságokat nyithat meg (SNI, BTMN)","A gyermek- és ifjúságpszichiátria a legkevésbé leterhelt ellátási forma"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a gyermekvédelmi jelzési kötelezettségre?","choices":["A jelzéshez a gyanú is elég","A jelzéshez bizonyosság szükséges","A kivizsgálás a jelző egészségügyi dolgozó feladata","A jelzés címzettje a család- és gyermekjóléti szolgálat, súlyos esetben a gyámhatóság vagy a rendőrség"],"answer":["A","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások helyesek az egészségügyi szakember öt lépésére és a kerülendő magatartásokra?","choices":["Az öngyilkossági gondolatokra való rákérdezés növeli a kockázatot","A konkrét továbbirányítás tartalmazza az intézményt, a címet, a telefonszámot és azt, kell-e beutaló","Nem ígérhet titoktartást ott, ahol jelzési kötelezettsége van","A következő találkozáskor rá kell kérdezni, eljutott-e a beteg a megadott helyre"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a tartós ellátás otthoni egészségügyi ágára?","choices":["Az otthoni szakápolást a háziorvos rendeli el","NEAK-finanszírozott, a betegnek térítésmentes","Évi 56 viziten túl a folyamatos ellátáshoz külön NEAK-engedély kell","Igénybevételéhez jövedelemvizsgálat szükséges"],"answer":["A","B","C"]},
+      {"type":"Egyetlen választás","question":"A személyi térítési díj felső határa a havi jövedelem hány százaléka tartós bentlakásos ellátás esetén?","choices":["50%","60%","80%","30%"],"answer":["C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a pszichiátriai betegek otthonába való bekerülésre?","choices":["Kötelező dokumentum a három hónapnál nem régebbi szakvélemény","Kizáró ok az akut ellátást igénylő vagy veszélyeztető állapot","Akut gyógyintézeti kezelést igénylő beteg is felvehető","Feltétel, hogy a beteg önmaga ellátására segítséggel sem képes"],"answer":["A","B","D"]},
+      {"type":"Egyetlen választás","question":"Legalább mennyi ideig fennálló tünetegyüttes szükséges a major depresszió diagnózisához?","choices":["1 hét","2 hét","4 nap","1 hónap"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Mely jellemzők tartoznak a major depresszió meghatározásához?","choices":["Negatív énkép","Az örömképesség elvesztése","Epizodikusan visszatérő rosszkedvű, szomorú állapot","Grandiozitás, túlzott önértékelés"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely tünetek szerepelnek a major depresszió tünetlistájában?","choices":["Pszichomotoros agitáció vagy retardáció","Hiperszomnia","Nyomásos beszéd","Gyermekeknél irritabilitás"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mely epidemiológiai adatok helyesek a major depresszióra?","choices":["A népesség kb. 10%-a élete során legalább egyszer átél súlyos depressziót","A depressziós személyek kb. 7-15%-a kísérel meg öngyilkosságot","A befejezett öngyilkosságok kb. 80%-a köthető major depresszióhoz","Az élettartam-prevalencia kb. 1%"],"answer":["A","B"]},
+      {"type":"Egyetlen választás","question":"Mekkora a genetikai hajlam szerepe a major depresszió biológiai kockázati tényezői között?","choices":["~10%","~20%","~40%","~80%"],"answer":["C"]},
+      {"type":"Többszörös választás","question":"Mely tényezők tartoznak a major depresszió pszichés kockázati tényezői közé?","choices":["Negatív kognitív stílus","Magas neuroticizmus","HPA-tengely diszreguláció","Gyermekkori trauma"],"answer":["A","B"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a major depresszió kezelésére?","choices":["A farmakoterápia válaszaránya ~50–60%, a remisszió ~30–40%","Súlyos vagy visszatérő esetekben a pszichoterápia és a gyógyszeres kezelés kombinációja a leghatékonyabb","Rezisztens esetekben ECT alkalmazható","Az IPT a farmakoterápia egyik formája"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a bipoláris zavar típusaira?","choices":["Az I. típust inkább a szélsőséges magasságok jellemzik a mélységek mellett","A II. típusra a hosszú depresszív időszakok közé ékelődő rövidebb, kevésbé szélsőségesen jókedvű időszakok jellemzők","A II. típusban szélsőségesebbek a hangulatváltások, mint az I. típusban","Az I. típusban jelentősebb mániás periódusok jellemzők"],"answer":["A","B","D"]},
+      {"type":"Egyetlen választás","question":"Legalább mennyi ideig kell fennállnia a tartósan emelkedett, expanzív vagy ingerlékeny hangulatnak a mániás epizódhoz?","choices":["4 nap","1 hét","2 hét","1 nap"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Mániás epizódban, ha a hangulat csak ingerlékeny, legalább hány kísérő tünet szükséges?","choices":["2","3","4","5"],"answer":["C"]},
+      {"type":"Többszörös választás","question":"Melyek tartoznak a mániás epizód kísérő tünetei közé?","choices":["Grandiozitás","Az alvásigény jelentős csökkenése","Gondolatrohanás, ideák röptetése","Anhedónia"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a hipomán epizódra?","choices":["Jellemzően hospitalizációt igényel","Legalább 4 napig tart","Nincs súlyos funkcióromlás","Nincsenek pszichotikus tünetek"],"answer":["B","C","D"]},
+      {"type":"Egyetlen választás","question":"Mely állítás igaz a depressziós epizódra bipoláris I zavarban?","choices":["A diagnózis kötelező feltétele","A betegek többségénél előfordul, de nem feltétele a diagnózisnak","Soha nem fordul elő","Csak pszichotikus tünetekkel együtt diagnosztizálható"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Mely adatok helyesek a bipoláris zavarra?","choices":["A bipoláris I zavar gyakorisága világszerte 0,6-1%","A befejezett öngyilkosságok kb. 25%-a köthető a bipoláris zavarhoz","Az átlagélettartam 8-12 évvel csökken","Az átlagélettartam 20-25 évvel csökken"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a bipoláris I zavar kezelésére?","choices":["Az antidepresszánsok mániát provokálhatnak","A pszichoterápia ebben az esetben kiegészítő szerepű","Az IPSRT a pszichoterápiás lehetőségek között szerepel","Az ECT minden esetben első választás"],"answer":["A","B","C"]},
+      {"type":"Egyetlen választás","question":"Bipoláris II zavarban hogyan alkalmazhatók az antidepresszánsok?","choices":["Monoterápiában, első választásként","Csak hangulatstabilizátorral kombinálva","Csak ECT-vel együtt","Egyáltalán nem alkalmazhatók"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a bipoláris II zavar kezdetére?","choices":["Jellemzően a 20-as években kezdődik","Általában mániás epizóddal indul","Általában depresszióval indul","A hipománia később jelentkezik"],"answer":["A","C","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások jellemzik a bipoláris II zavar lefolyását?","choices":["Az impulzivitás ritka, öngyilkossági kísérlethez nem kapcsolódik","A páciensek többsége depressziós fázisban kerül orvoshoz","A hipomán epizód gyakran rejtve marad","A hipomán szakaszokat a beteg gyakran pozitív élményként éli meg, ami gátolhatja a segítségkérést"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Mely párosítások helyesek a bipoláris zavar ciklustípusaira?","choices":["Klasszikus ciklus – évente négy hangulatingadozás","Rapid ciklus – évente több mint négy hangulatingadozás","Ultra rapid ciklus – egy napon belül váltakoznak a fázisok","Ultradián ciklus – havonta több hangulatingadozás"],"answer":["A","B"]},
+      {"type":"Többszörös választás","question":"Beck összehasonlítása szerint mely jellemzők tartoznak a mániához?","choices":["Pozitív elvárások","Mások hibáztatása","Menekülésvágy","Függetlenségigény"],"answer":["A","B","D"]},
+      {"type":"Egyetlen választás","question":"Beck szomatikus síkon végzett összehasonlítása szerint melyik jellemző fordul elő depresszióban és mániában egyaránt?","choices":["Álmatlanság","Csökkent libidó","Fáradhatatlanság","Fáradékonyság"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a pszichózis meghatározására?","choices":["A személy elveszíti a realitás-érzékelés képességét","A hallucináció észlelési zavar külső inger nélkül","Gyakran társul gondolkodási zavarokkal, érzelmi és viselkedésbeli szétesettséggel","A téveszme bizonyítékok hatására könnyen korrigálható hiedelem"],"answer":["A","B","C"]},
+      {"type":"Egyetlen választás","question":"Mit jelölnek a skizofrénia negatív tünetei?","choices":["Az újonnan megjelenő elemeket","Az eltűnő, hiányzó vagy sekélyes elemeket","A kizárólag kognitív működési zavarokat","A depresszív hangulatot és a szorongást"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Melyek tartoznak a skizofrénia pozitív tünetei közé?","choices":["Téveszmék","Hallucinációk","Bizarr vagy katatón viselkedés","Szociális visszahúzódás"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Melyek tartoznak a skizofrénia negatív tünetei közé?","choices":["Érzelmi kifejezés csökkenése","Motivációvesztés","Inkoherens beszéd","Szociális visszahúzódás"],"answer":["A","B","D"]},
+      {"type":"Egyetlen választás","question":"Milyen modalitásúak többnyire a skizofrénia hallucinációi?","choices":["Vizuális","Auditív","Taktilis","Olfaktoros"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Melyek tartoznak a skizofrénia kognitív tünetei közé?","choices":["Diszfória","Figyelmi zavar","Memóriazavar","Végrehajtó működés zavara"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Mely jelenségek szerepelnek a skizofrénia változatos tünetei között?","choices":["Fokozott alvásigény, hiperszomnia","Bizarr téveszme, például hogy marslakók szabályozzák a gondolatait","Problémák a személyes higiénével","Ügyetlen, koordinálatlan mozgás"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Mely epidemiológiai adatok helyesek a skizofréniára?","choices":["Nőknél kb. kétszer gyakoribb","Az élettartam-prevalencia ~0,3–0,7%","Férfiaknál kb. 1,4-szer gyakrabban jelentkezik","Jellemzően a húszas években alakul ki"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a skizofrénia klinikai jellemzőire?","choices":["Van egyetlen patognomikus tünete","Az anosognózia gyakori, és a terápiahűség egyik legerősebb prediktora","A pozitív tünetek súlyossága a funkcionális kimenetel legjobb előrejelzője","A kognitív deficit a funkcionális kimenetel legjobb előrejelzője"],"answer":["B","D"]},
+      {"type":"Egyetlen választás","question":"Mennyivel csökken az átlagélettartam skizofréniában?","choices":["5-8 év","8-12 év","10-15 év","20-25 év"],"answer":["C"]},
+      {"type":"Többszörös választás","question":"Mely tényezők állnak a skizofréniában szenvedők szomatikus betegségeinek 50% feletti aránya mögött?","choices":["Metabolikus szindróma, diabétesz","Kardiovaszkuláris betegségek","Dohányzás","Fertőző betegségek"],"answer":["A","B","C"]},
+      {"type":"Egyetlen választás","question":"Mekkora a gyógyszeres kezelés nélküli relapszus aránya skizofréniában egy év alatt?","choices":["~20%","~50%","~80%","~100%"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"A skizofrénia eseteinek kb. hány százaléka „jó” kimenetelű, teljes vagy majdnem teljes felépüléssel?","choices":["~5%","~20%","~50%","~80%"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a skizofrénia kezelésére?","choices":["Az antipszichotikumok, atípusos szerek elengedhetetlenek","A CBT pszichózisra adaptált formában alkalmazható","Az ECT első választású kezelés","A pszichoszociális beavatkozások közé tartozik a támogatott lakhatás és a munkarehabilitáció"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a szorongásos zavarok előfordulására?","choices":["A népesség 25%-a élete folyamán megél szorongásos betegséget","A szorongásos zavarok az emberiség leggyakoribb betegségei","Generalizált szorongásos zavarban a nő–férfi arány 2:1","A generalizált szorongásos zavar férfiaknál kétszer gyakoribb"],"answer":["A","B","C"]},
+      {"type":"Egyetlen választás","question":"Legalább mennyi ideig kell fennállnia az állandó, túlzott aggodalomnak a generalizált szorongásos zavar diagnózisához?","choices":["1 hónap","2 hét","6 hónap","1 év"],"answer":["C"]},
+      {"type":"Egyetlen választás","question":"Generalizált szorongásos zavarban hány kísérő tünet szükséges felnőttnél, illetve gyermeknél?","choices":["≥3, illetve ≥1","≥4, illetve ≥2","≥3, illetve ≥3","≥2, illetve ≥1"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"Melyek tartoznak a generalizált szorongásos zavar kísérő tünetei közé?","choices":["Izomfeszülés","Koncentrációs nehézség, „üres fej” érzése","Derealizáció","Ingerlékenység"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Melyek szerepelnek a generalizált szorongásos zavar rizikófaktorai között?","choices":["Kb. 30%-os örökölhetőség","Túlzott szülői kontroll","Magas neuroticizmus, negatív affektivitás","Kb. 60%-os örökölhetőség"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a generalizált szorongásos zavar kezelésére?","choices":["Pszichoterápiás lehetőség a CBT és a metakognitív terápia","Farmakoterápiában SSRI-k és SNRI-k alkalmazhatók","Benzodiazepinek csak rövid távon adhatók a dependencia miatt","A benzodiazepinek hosszú távú első választású szerek"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a fóbia meghatározására?","choices":["A szó a görög phobos (rettenet) kifejezésből ered","A személy maga is felismeri a félelem irracionalitását","A személy nem ismeri fel félelme irracionalitását","Indokolatlan, ösztönös félelem adott tárgyaktól, helyzetektől, személyektől"],"answer":["A","B","D"]},
+      {"type":"Egyetlen választás","question":"Legalább mennyi ideig kell fennállniuk a tüneteknek specifikus fóbiában?","choices":["1 hónap","3 hónap","6 hónap","12 hónap"],"answer":["C"]},
+      {"type":"Többszörös választás","question":"Melyek szerepelnek a gyakori specifikus fóbiák között?","choices":["Klausztrofóbia","Vérfóbia","Sérülés-, injekció-, orvosfóbia","Taijin kyofusho"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely epidemiológiai adatok helyesek a fóbiákra?","choices":["Világszerte a népesség 25%-a szenved valamilyen fóbiától","Egy érintett átlagosan 3 különböző fóbiától szenved","Az esetek 75%-ában többes előfordulás jellemző","Világszerte 10-11% szenved valamilyen fóbiától"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a specifikus fóbia kezelésére?","choices":["Az in vivo expozíció a leghatékonyabb","A virtuális valóság expozíció hatékonysága közel azonos a valós expozícióval","Szorongáscsökkentők hosszú távon javasoltak","Rövid, fókuszált ülésekben is bizonyítottan hatékony a CBT"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Melyek szerepelnek a specifikus fóbia kialakulásának tanulási útjai között?","choices":["Imprinting","Klasszikus kondicionálás (trauma)","Modellkövetés (más szorongását látva)","Információs úton (pl. médiából)"],"answer":["B","C","D"]},
+      {"type":"Egyetlen választás","question":"Agorafóbiában legalább hány helyzetcsoporttal kapcsolatban kell fennállnia a félelemnek?","choices":["1","2","3","5"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Miből fakad az agorafóbiás félelem?","choices":["Abból, hogy pánik- vagy testi tünetek esetén nehéz lehet a menekülés vagy a segítség elérése","Mások negatív értékelésétől való félelemből","Egy jól körülhatárolható tárgytól való félelemből","Fertőződéstől való félelemből"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"Mely helyzetek tartoznak az agorafóbia tipikus helyzetcsoportjai közé?","choices":["Tömegközlekedés használata, beleértve a hajót és a repülőt","Sorban állás, tömegben tartózkodás","Nyilvános beszéd tartása","Egyedül tartózkodás az otthonon kívül"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mely adatok helyesek az agorafóbiára?","choices":["Férfiaknál kétszer gyakoribb","Az esetek 30-50%-ában pánikzavar társul hozzá vagy előzi meg","A heritabilitás kb. 60%","A nő–férfi arány 2:1"],"answer":["B","C","D"]},
+      {"type":"Egyetlen választás","question":"Kezelés mellett az agorafóbiás betegek kb. mekkora része ér el jelentős javulást?","choices":["10-20%","30-40%","50-70%","90% felett"],"answer":["C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak az agorafóbia kezelésére?","choices":["Az in vivo expozíciós terápia mutatja a legerősebb evidenciákat","A benzodiazepinek hosszú távon kerülendők","Főként SSRI-k és SNRI-k alkalmazhatók","Kezelés mellett a teljes remisszió a jellemző kimenetel"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a szociális szorongás zavarra?","choices":["Lényege a tartós, aránytalan félelem olyan társas helyzetektől, ahol mások megfigyelhetik és negatívan értékelhetik az egyént","Leggyakrabban serdülőkorban kezdődik","Kezelés nélkül évtizedekig fennállhat","Jellemzően 60 éves kor felett kezdődik"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Melyek a szociális szorongás zavar jellemző testi tünetei?","choices":["Kipirulás","Hallucinációk","Izzadás","Elakadó beszéd"],"answer":["A","C","D"]},
+      {"type":"Többszörös választás","question":"Mely epidemiológiai adatok helyesek a szociális szorongás zavarra?","choices":["Előfordulása a teljes populációban 7-12%","Nőknél 1,5-2-szer gyakoribb","Férfiaknál kétszer gyakoribb","Előfordulása a teljes populációban 0,5-1%"],"answer":["A","B"]},
+      {"type":"Többszörös választás","question":"Mely párosítások helyesek a szociális szorongás zavar altípusaira?","choices":["Generalizált típus – szinte minden társas helyzetben jelentkezik","Teljesítményfókuszú típus – kizárólag nyilvános szerepléshez kötött","Kulturális variáns – Taijin kyofusho: félelem attól, hogy valaki jelenlétével zavar másokat","Generalizált típus – kizárólag zenei fellépéshez kötött"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a szociális szorongás zavar kezelésére?","choices":["A benzodiazepinek első választású, hosszú távú szerek","A CBT tartós javulást biztosíthat","Alkalmi esetben béta-blokkolók adhatók","A kombinált terápia sok esetben hatékonyabb"],"answer":["B","C","D"]},
+      {"type":"Egyetlen választás","question":"Kombinált terápiával a szociális szorongás zavar eseteinek kb. mekkora részében érhető el tartós tünetcsökkenés?","choices":["50-60%","20%","80-90%","10%"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"A pánikroham 13 lehetséges tünetéből legalább hány szükséges?","choices":["2","3","4","5"],"answer":["C"]},
+      {"type":"Többszörös választás","question":"Melyek szerepelnek a pánikroham tünetei között?","choices":["Téveszmék","Derealizáció vagy deperszonalizáció","Zsibbadás, bizsergés (paresztézia)","Halálfélelem"],"answer":["B","C","D"]},
+      {"type":"Egyetlen választás","question":"Pánikzavarban legalább mennyi ideig kell fennállnia a roham utáni tartós aggodalomnak vagy maladaptív viselkedésváltozásnak?","choices":["1 hét","1 hónap","6 hónap","2 hét"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Mely kritériumok szerepelnek a pánikzavar diagnózisában?","choices":["Visszatérő, váratlan (ok nélküli) pánikrohamok","A tünetek nem tulajdoníthatók szerhasználatnak vagy testi betegségnek (pl. hyperthyreosis)","A tünetek nem magyarázhatók jobban más pszichés zavarral","A rohamok kizárólag egy konkrét tárgy jelenlétében lépnek fel"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a pánikzavarra?","choices":["Előfordulása a teljes populációban 10-11%","Nőknél kb. kétszer gyakoribb","Előfordulhatnak nocturnalis (alvásból ébresztő) rohamok","Időseknél gyakran szomatikus oknak tulajdonítják, így aluldiagnosztizált"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a pánikzavar rizikófaktoraira és kezelésére?","choices":["Élettani rizikótényező a légzési szabályozás zavara, a CO₂-érzékenység","Kb. 40%-os örökölhetőség jellemzi","Az interoceptív expozíció a testi tünetekhez való habituációt célozza","Hosszú távon a csak gyógyszeres kezelés tartósabb, mint a CBT"],"answer":["A","B","C"]},
+      {"type":"Egyetlen választás","question":"Legalább mennyi ideig kell fennállniuk a tüneteknek a PTSD diagnózisához?","choices":["2 hét","1 hónap","6 hónap","3 nap"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Melyek tartoznak a PTSD tünetcsoportjai közé?","choices":["Intruzív tünetek","Elkerülés","Grandiozitás","Fokozott arousal és reaktivitás"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a PTSD-re?","choices":["Előfordulása a teljes populációban 8-9%","Szexuális erőszak, háború, kínzás, fogság vagy népirtás után a kockázat 50% feletti","A gyakorlati tipológia megkülönböztet komplex trauma altípust (C-PTSD)","Késleltetett kezdettel megjelenő altípus nem létezik"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely pszichoterápiás módszerek szerepelnek a PTSD kezelési lehetőségei között?","choices":["ERP","TF-CBT","EMDR","CPT"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Melyek a PTSD első vonalbeli gyógyszerei?","choices":["SSRI-k","SNRI-k","Mirtazapin","Benzodiazepinek hosszú távon"],"answer":["A","B"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a kényszerbetegségre (OCD)?","choices":["Az obszessziók tolakodó, nem kívánt gondolatok, képek vagy késztetések, amelyek szorongást váltanak ki","A kompulziók célja a szorongás csökkentése vagy egy rettegett esemény megelőzése","A belátás szintje változó, akár téveszméhez hasonlóan hiányozhat","A tünetek nem időigényesek, és nem okoznak működésromlást"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Melyek tartoznak az OCD obszessziói közé?","choices":["Ellenőrzés","Fertőződéstől való félelem","Szimmetria/teljesség igénye","Mosakodás"],"answer":["B","C"]},
+      {"type":"Többszörös választás","question":"Melyek szerepelnek az OCD rizikófaktorai között?","choices":["PANDAS-hipotézis (gyermekkori fertőzések)","Fronto-striatothalamicus körök diszfunkciója","Intolerancia a bizonytalansággal szemben","CO₂-érzékenység"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely epidemiológiai adatok helyesek az OCD-re?","choices":["Előfordulása a teljes populációban 2,3%","Gyermekkorban fiúknál valamivel gyakoribb","Szuicid gondolatok az érintettek kb. 5%-ánál jelennek meg","Elsőfokú rokonok körében 2–10-szeres a rizikó"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak az OCD kezelésére?","choices":["A benzodiazepinek az első vonalbeli kezelés","A pszichoterápia módszere az expozíció- és rituálé-megelőzés (ERP)","Másodvonalbeli gyógyszer a triciklikus antidepresszáns","Rezisztens esetekben antipszichotikummal történő augmentáció alkalmazható"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Mely elemek szerepelnek a személyiségzavar meghatározásában?","choices":["Tartósan fennálló, rugalmatlan és maladaptív belső élmény- és viselkedésmintázat","Eltér a kulturális elvárásoktól","Kizárólag egyetlen életterületet érint","Klinikailag jelentős szenvedést vagy működésromlást okoz"],"answer":["A","B","D"]},
+      {"type":"Egyetlen választás","question":"Mikor kezdődnek jellemzően a személyiségzavar tünetei?","choices":["Serdülőkorban vagy fiatal felnőttkorban","Középkorban","Időskorban","Csecsemőkorban"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"A személyiség-szerveződés összehasonlítása szerint mi jellemző a személyiségzavarra a normál személyiséggel szemben?","choices":["Merev, gyakran szélsőséges énkép","Szélsőséges vagy tompított érzelmi reakciók","Instabil vagy konfliktusos kapcsolatok","A viselkedésminták rugalmasan alkalmazkodnak a helyzetekhez"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Az Én-funkciók zavarán belül mely elemek tartoznak a másokhoz való viszonyhoz?","choices":["Identitás","Mentalizáció","Empátia","Érzelmi önszabályozás"],"answer":["B","C"]},
+      {"type":"Többszörös választás","question":"Mely módszerek szerepelnek a személyiségzavarok terápiás lehetőségei között?","choices":["Mentalizációalapú terápia","Dialektikus viselkedésterápia (DBT)","Expozíció- és rituálé-megelőzés (ERP)","Transzferenciafókuszú terápia"],"answer":["A","B","D"]},
+      {"type":"Egyetlen választás","question":"Mit szemléltet a személyiségzavarok dimenzionális modellje?","choices":["A személyiségzavar éles határú kategória, átmenet nélkül","A vonások kontinuumon helyezkednek el a normál tartománytól a tendencián át a zavarig","A személyiségzavar kizárólag biológiai eredetű","A személyiségzavar csak időskorban diagnosztizálható"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Mely személyiségzavarok tartoznak a „B” (teátrális/érzelmi) klaszterbe?","choices":["Antiszociális","Nárcisztikus","Skizotip","Hisztrionikus"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Melyek a paranoid személyiségzavar jellemzői?","choices":["Indokolatlan féltékenység a párkapcsolatban","Rejtett támadásokat, sértéseket keres hétköznapi megjegyzésekben","Rigid gondolkodás, projekció, hajlam összeesküvés-elméletekben való hitre","Közömbösség a kritikával és a sértésekkel szemben"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a paranoid személyiségzavar előfordulására?","choices":["Prevalenciája 2-4,5%","Gyakrabban fordul elő klinikai populációban és szenvedélybetegséggel küzdőknél","Prevalenciája 0,2-3,3%","Nőknél háromszor gyakoribb"],"answer":["A","B"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a skizoid személyiségzavarra?","choices":["Prevalenciája 3-5%","Klinikai mintákban ritka, mert az érintettek nem keresnek segítséget","Férfiaknál valamivel gyakoribb","Nőknél nagyobb a funkcionális károsodás"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Melyek a skizoid személyiségzavar jellemzői?","choices":["Közömbösség a dicséret és a kritika iránt","Vágyik a kapcsolatokra, de a visszautasítástól való félelem miatt kerüli őket","Csökkent szexuális érdeklődés, kevés örömforrás","Hideg, lapos, „fásult” érzelmi kifejezés"],"answer":["A","C","D"]},
+      {"type":"Többszörös választás","question":"Melyek a skizotip személyiségzavar jellemzői?","choices":["Referencia-ideák","Mágikus gondolkodás","Szociális szorongás, amely ismerős környezetben jelentősen csökken","Homályos, körülírt, metaforikus vagy különös beszéd"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a skizotip személyiségzavarra?","choices":["A pszichotikus tünetek tartósak, a szkizofréniáéval azonosak","A pszichotikus tünetek átmeneti, stresszhez kötődő epizódokban jelentkeznek","Prevalenciája 0,6-4,6%","Az érintettek gyakran szorongás vagy depresszió miatt kerülnek terápiába"],"answer":["B","C","D"]},
+      {"type":"Egyetlen választás","question":"Meddig illette a szaknyelv „pszichopata” elnevezéssel az antiszociális személyiségzavart?","choices":["1952-ig","1980-ig","1994-ig","2013-ig"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Mely elemek alkotják az antiszociális személyiségzavart jellemző negatív triászt?","choices":["Nem szeret","Nem dolgozik","Nem szorong","Nem tanul"],"answer":["A","C","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak az antiszociális személyiségzavarra?","choices":["Prevalenciája a teljes populációban 0,2-3,3%","Forenzikus és addiktológiai populációban 50-70%","A férfi–nő arány 3:1","A magas szocioökonómiai státusz növeli a kockázatot"],"answer":["A","B","C"]},
+      {"type":"Egyetlen választás","question":"Melyik antiszociális altípust jellemzi érzelmi hidegség, felszínes báj és alacsony szorongás?","choices":["Pszichopata típus","Impulzív/agresszív típus","Vegyes típus","Sérülékeny típus"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"Melyek a borderline személyiségzavar jellemzői?","choices":["Az idealizálás és a devalváció váltakozása","Krónikus ürességérzés","Stresszhez kötődő paranoid gondolatok, disszociáció","Stabil, grandiózus énkép"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely adatok helyesek a borderline személyiségzavarban megjelenő önkárosításra és öngyilkosságra?","choices":["Önkárosítás, öngyilkossági viselkedés az esetek 70-80%-ában","A halálozás 8-10%","A halálozás kb. 25%","Önkárosítás az esetek kevesebb mint 5%-ában"],"answer":["A","B"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a borderline személyiségzavar előfordulására?","choices":["Férfiaknál gyakorlatilag nem fordul elő","Prevalenciája 1,6-5,9%","Fekvőbeteg pszichiátrián kb. 20%","A páciensek kb. 75%-a nő"],"answer":["B","C","D"]},
+      {"type":"Egyetlen választás","question":"Melyik borderline altípusban dominál a szorongás, a depresszió és az önkárosítás?","choices":["Impulzív–externalizáló","Internalizáló–affektív","Vegyes típus","Grandiózus típus"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Melyek a hisztrionikus személyiségzavar jellemzői?","choices":["Impresszionisztikus, részleteket nélkülöző beszéd","Szuggesztibilitás, könnyen befolyásolhatók","A kapcsolatok intimitásának túlbecsülése","Érzelmi hidegség, a figyelem kerülése"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a hisztrionikus személyiségzavar előfordulására?","choices":["Prevalenciája kb. 1,8%","A nemi különbség nem jelentős","Nőknél háromszor gyakoribb","Közvetlenül gyakran vezet terápiás kereséshez"],"answer":["A","B"]},
+      {"type":"Egyetlen választás","question":"Melyik hisztrionikus altípust jellemzi erős kapcsolati függőség és érzelmi manipuláció?","choices":["Teátrális–érzelmes altípus","Szexuálisan provokatív altípus","Dependens altípus","Moralista altípus"],"answer":["C"]},
+      {"type":"Többszörös választás","question":"Melyek a nárcisztikus személyiségzavar fő jellemzői?","choices":["Grandiozitás","Túlzott csodálatigény","Empátiahiány","Elhagyástól való intenzív félelem"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Melyek jellemzik a nárcisztikus személyiségzavart?","choices":["Közömbösség a csodálat és a pozitív visszajelzés iránt","Jogosultságtudat, különleges bánásmód elvárása","Irigység, mások sikereinek devalválása","Törékeny önértékelés, nagyfokú érzékenység a kritikára"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Mely adatok helyesek a nárcisztikus személyiségzavarra?","choices":["Prevalenciája 0,5-6,2%","Az esetek 50-75%-ában férfiak érintettek","Az esetek 75%-ában nők érintettek","Klinikai populációban ritkább, mint az átlagpopulációban"],"answer":["A","B"]},
+      {"type":"Egyetlen választás","question":"Melyik nárcisztikus típust jellemzi érzékenység, kritikára való erős reagálás, grandiózus fantáziák, gyakran szorongás és depresszió?","choices":["Grandiózus (klasszikus) típus","Sérülékeny (rejtett) típus","Dependens típus","Moralista típus"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Mely személyiségzavarok tartoznak a „C” (szorongásos/félénk) klaszterbe?","choices":["Skizotip","Elkerülő","Dependens","Rögeszmés-kényszeres"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Melyek az elkerülő személyiségzavar jellemzői?","choices":["Vágyódnak a kapcsolatokra, de kerülik a közelséget","Túlzott félelem a negatív értékeléstől","Közömbösek a kapcsolatok iránt, nem is vágynak rájuk","Csak akkor nyitnak mások felé, ha biztosak benne, hogy elfogadják őket"],"answer":["A","B","D"]},
+      {"type":"Egyetlen választás","question":"Mekkora az elkerülő személyiségzavar prevalenciája?","choices":["Kb. 2,4%","0,5-0,6%","10-11%","25%"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"Mi különbözteti meg az elkerülő személyiségzavart a skizoid személyiségzavartól?","choices":["Az elkerülő személy vágyik a kapcsolatokra, de fél az elutasítástól, míg a skizoid nem vágyik közeli kapcsolatokra","Az elkerülő személy közömbös a kritika iránt, a skizoid túlérzékeny rá","Az elkerülő személyiségzavar az „A” klaszterbe tartozik","A skizoid személyiségzavarban kifejezett a csodálatigény"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"Melyek a dependens személyiségzavar jellemzői?","choices":["Döntéshozatali nehézség, túlzott tanács- és megerősítésigény","Az egyet nem értés kerülése","Gyors kapcsolati csere: egy kapcsolat megszűnése után azonnal másik támasz keresése","Delegálási nehézség, csak a saját módszer elfogadható"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a dependens személyiségzavar előfordulására?","choices":["Prevalenciája 0,5-0,6%","Gyakrabban diagnosztizálják nőknél, de nincs szignifikáns különbség","Prevalenciája 2,1-7,9%","Klinikai populációban ritkább, mint az átlagpopulációban"],"answer":["A","B"]},
+      {"type":"Egyetlen választás","question":"Mi a dependens személyiségzavar fő jellemzője?","choices":["Túlzott gondoskodásszükséglet, amely alárendelődő, ragaszkodó viselkedéshez vezet","Grandiozitás és empátiahiány","Átfogó bizalmatlanság és gyanakvás","Túlzott rend- és perfekcionizmus-orientáció"],"answer":["A"]},
+      {"type":"Egyetlen választás","question":"Mi különbözteti meg a rögeszmés-kényszeres személyiségzavart (OCPD) a kényszerbetegségtől (OCD)?","choices":["OCPD-ben a valódi kényszergondolatok és kényszercselekvések hiányoznak","OCPD-ben a kényszercselekvések súlyosabbak","OCPD-ben gyakoriak a hallucinációk","Az OCPD a „B” klaszterbe tartozik"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"Melyek a rögeszmés-kényszeres személyiségzavar jellemzői?","choices":["Impulzív költekezés","Perfekcionizmus, amely gátolja a feladat befejezését","Delegálási nehézség","Miserikus pénzhasználat, felhalmozás jövőbeli katasztrófákra"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a rögeszmés-kényszeres személyiségzavar előfordulására?","choices":["Prevalenciája 2,1-7,9%","A leggyakoribb személyiségzavarok közé tartozik","Prevalenciája 0,5-0,6%","Klinikai populációban ritka"],"answer":["A","B"]},
+      {"type":"Többszörös választás","question":"Mely párosítások helyesek a rögeszmés-kényszeres személyiségzavar típusaira?","choices":["Moralista típus – rigid értékrend, ítélkező hozzáállás, fokozott bűntudat","Munkaorientált típus – teljesen a munkának él, a szabadidőt elutasítja","Halmozó/gyűjtögető típus – erős tárgyfelhalmozási hajlam","Perfekcionista–kontrolláló típus – erős kapcsolati függőség, érzelmi manipuláció"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a rögeszmés-kényszeres személyiségzavarra?","choices":["Az érintettek közömbösek a szabályok iránt","A rend- és perfekcionizmus-orientáció a rugalmasság és a hatékonyság rovására történik","Az érintettek gyakran elvesznek a részletekben","Erkölcsi szigorúságuk komoly interperszonális nehézségeket okoz"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a testdiszmorfiás zavar (BDD) meghatározására?","choices":["Az érintett valós vagy vélt testi hibával foglalkozik túlzottan","A hibát mások vagy nem észlelik, vagy csak enyhének látják","A kóros preokupáció napi több órát is felemészthet","Kizárólag objektíven súlyos, valós testi eltérés esetén diagnosztizálható"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely jellemzők tartoznak a testdiszmorfiás zavar tünetcsoportjaihoz?","choices":["Izomdiszmorfia, főleg férfiaknál: túl kicsinek, nem elég izmosnak érzik magukat","A belátás szintje változó, akár téveszméhez hasonlóan hiányozhat","Tartós hallucinációk","Mentális aktusként másokkal való összehasonlítás"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mely epidemiológiai adatok helyesek a testdiszmorfiás zavarra?","choices":["A népességben 1,7-2,4%-os az előfordulása","Dermatológiai és kozmetikai populációban gyakoribb","A nő–férfi arány 1:1","Nőknél az izomdiszmorfia a jellemző fókusz"],"answer":["A","B","C"]},
+      {"type":"Egyetlen választás","question":"Testdiszmorfiás zavarban kb. az érintettek mekkora részénél jelennek meg élethosszig tartó szuicid gondolatok?","choices":["10%","30%","50%","80%"],"answer":["D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a testdiszmorfiás zavar kezelésére?","choices":["A kozmetikai beavatkozások jellemzően javítják a tüneteket","A CBT elemei az expozíció és válaszmegelőzés, valamint a kognitív átstrukturálás","SSRI-k nagyobb dózisban alkalmazhatók","Hiányzó belátás vagy téveszmék esetén antipszichotikum adható"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak az anorexia nervosára?","choices":["Többnyire serdülőkorban kezdődik","Nőkben gyakoribb","Magas a komorbiditás (depresszió, szorongás, OCD)","Alacsony mortalitás jellemzi"],"answer":["A","B","C"]},
+      {"type":"Egyetlen választás","question":"Anorexia nervosában a testsúly általában milyen BMI-érték alatt van (a kontextus figyelembevétele mellett)?","choices":["16","17,5","18,5","20"],"answer":["C"]},
+      {"type":"Többszörös választás","question":"Melyek szerepelnek az anorexia nervosa tünetei között?","choices":["Rendszeres falásrohamok, mint kötelező kritérium","Intenzív félelem a hízástól","A testtömeg vagy alak torz észlelése","A jelenlegi alacsony testsúly súlyosságának nem belátása"],"answer":["B","C","D"]},
+      {"type":"Egyetlen választás","question":"Mi jellemzi az anorexia nervosa faló/purgáló altípusát?","choices":["Koplalás, edzés, diéta ismétlődése purgálás nélkül","Falási epizódok, valamint önhánytatás, laxatívum- vagy diuretikumhasználat","Kompenzatórikus viselkedés nélküli falásrohamok","Kizárólag túlzott testedzés"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Mely adatok helyesek az anorexia nervosára?","choices":["A férfi–nő arány 1:10","A halálozás 5-6% évtizedenként","A fő halálokok a szervi komplikációk és az öngyilkosság","A férfi–nő arány 1:2"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak az anorexia nervosa kezelésére?","choices":["A fluoxetin az FDA által jóváhagyott első vonalbeli szer","Serdülőknél specifikus családterápia (Maudsley-modell) javasolt","Nincs első vonalbeli gyógyszer, de SSRI segíthet komorbid depresszió esetén","Az orvosi kezelés része a testsúly-restauráció"],"answer":["B","C","D"]},
+      {"type":"Egyetlen választás","question":"Bulimia nervosában milyen gyakran és mennyi ideig kell előfordulniuk a falásrohamoknak és a kompenzatórikus viselkedéseknek?","choices":["Átlagosan legalább hetente egyszer, legalább 3 hónapon át","Átlagosan legalább hetente háromszor, legalább 3 hónapon át","Legalább havonta egyszer, legalább 6 hónapon át","Legalább hetente egyszer, legalább 6 hónapon át"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a bulimia nervosára?","choices":["A páciensek többnyire normál vagy enyhén emelkedett testsúlyúak","Ismétlődő, nem megfelelő kompenzatórikus viselkedések jellemzik","A zavar nem kizárólag anorexia nervosa epizódja alatt jelentkezik","Diagnózisának feltétele a súlyosan alacsony testsúly"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely adatok helyesek a bulimia nervosára?","choices":["A férfi–nő arány 1:10","Szerhasználati zavar a páciensek kb. 30%-ánál jelenik meg","A férfi–nő arány 1:2","Szerhasználati zavar gyakorlatilag nem fordul elő"],"answer":["A","B"]},
+      {"type":"Egyetlen választás","question":"Melyik az egyetlen FDA által jóváhagyott SSRI bulimia nervosában?","choices":["Fluoxetin","Szertralin","Paroxetin","Citalopram"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a falászavarra (BED)?","choices":["Nincs rendszeres kompenzatórikus viselkedés","Az epizódokat szégyen, bűntudat és jelentős distressz követi","Az epizódok legalább heti 1 alkalommal, 3 hónapon keresztül jelentkeznek","Rendszeres önhánytatás jellemzi"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely jellemzők társulhatnak a falászavar falásrohamaihoz?","choices":["Nagy mennyiségű étel fogyasztása éhség nélkül","Evés kizárólag társaságban","A szokásosnál gyorsabb evés","Undor, bűntudat vagy depresszív érzés az epizód után"],"answer":["A","C","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a falászavarra?","choices":["A férfi–nő arány 1:10","Elhízott populációban 20-30%-os az előfordulás","Pszichoterápiás lehetőség a CBT és az IPT","Az SSRI-k részben hatásosak"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások helyesek az evészavarok összehasonlítása szerint?","choices":["Anorexia nervosában a szuicidalitás kiemelkedő","Falászavarban a férfi–nő arány 1:2","Bulimia nervosa jellemzően a serdülőkor végén kezdődik","Falászavarban a szuicidalitás kiemelkedő"],"answer":["A","B","C"]},
+      {"type":"Egyetlen választás","question":"Milyen gyakorisági és időtartam-kritérium szükséges az inszomnia diagnózisához?","choices":["Legalább heti 3 alkalom, 3 hónapon túl","Legalább heti 1 alkalom, 1 hónapon túl","Legalább heti 3 alkalom, 6 hónapon túl","Naponta, legalább 2 hétig"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"Melyek szerepelnek az inszomnia tünetei között?","choices":["Napi 10–12 óra alvás","Elalvási nehézség (>20–30 perc)","Korai reggeli ébredés (≥30 perccel a tervezettnél, összesen <6,5 óra alvás)","Nem pihentető alvás"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Mely jellemzők illenek a hypersomniára?","choices":["Napi 10–12 óra alvás, nehéz ébredés, nappali szunyókálás","Gyakori társulás depresszióval, bipoláris zavarral, narkolepsziával, alvási apnoéval","Tipikus szubjektív élmény: „Nem tudok elaludni”","Tipikus szubjektív élmény: „Bár sokat alszom, állandóan fáradt vagyok”"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mely adatok helyesek az inszomniára?","choices":["Az emberek kb. 30%-a tapasztal élete során inszomniás panaszokat","A teljes diagnózisnak 6-10% felel meg","A pszichoterápia hosszú távon a betegek 60-80%-ánál jelentős javulást hoz","A teljes diagnózisnak a népesség kb. 50%-a felel meg"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak az inszomnia kezelésére?","choices":["Az inszomniára adaptált CBT hatékonyabb és tartósabb a gyógyszeres kezelésnél","A CBT elemei közé tartozik a stimulus kontroll és az alváskorlátozás","A benzodiazepin receptor agonisták hosszú távon javasoltak","Melatonin időskorban vagy cirkadián zavar esetén alkalmazható"],"answer":["A","B","D"]},
+      {"type":"Egyetlen választás","question":"A menstruációs ciklus melyik fázisában jelennek meg ismétlődően a PMDD tünetei?","choices":["Luteális fázis","Follikuláris fázis","Ovuláció","Menstruáció"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a premenstruális diszfóriás zavarra (PMDD)?","choices":["A tünetek a menstruáció kezdetével enyhülnek vagy megszűnnek","A follikuláris fázisban tünetmentesség figyelhető meg","A PMS enyhébb, és nem feltétlenül jár hangulati tünetekkel","A tünetek a follikuláris fázisban a legsúlyosabbak"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely kezelési lehetőségek szerepelnek PMDD-ben?","choices":["Rendszeres koffeinfogyasztás","SSRI-k ciklikusan vagy folyamatosan","Kombinált fogamzásgátlók","Súlyos, rezisztens esetben GnRH-agonisták"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a PMDD klinikai jellemzőire?","choices":["A retrospektív önbeszámolók gyakran túlbecsülik a tüneteket, prospektív naplózás szükséges","A legtöbb eset vegyes formájú","A kiváltó ok kizárólag az ösztrogén–progeszteron ingadozás","A hangulati dominanciájú formában a depresszió és a szorongás áll előtérben"],"answer":["A","B","D"]},
+      {"type":"Egyetlen választás","question":"Milyen időtartam- és gyakorisági kritérium szükséges az erekciós zavar diagnózisához?","choices":["Legalább 6 hónap, az együttlétek kb. 75%-ában","Legalább 3 hónap, az együttlétek kb. 50%-ában","Legalább 1 hónap, minden együttlét során","Legalább 6 hónap, az együttlétek kb. 25%-ában"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"Mely epidemiológiai adatok helyesek az erekciós zavarra?","choices":["40 év alatt kb. 2%","40–80 év között 13–21% (időszakosan)","60–70 év felett 40–50% (tartósan)","40 év alatt kb. 20%"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Melyek az erekciós zavar pszichológiai rizikófaktorai?","choices":["Teljesítményszorongás","Alexitímiás vonások","Dohányzás","Depresszió"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mely kezelési lehetőségek szerepelnek az erekciós zavarban?","choices":["Antiandrogének","PDE-5-gátlók (kb. 60–70%-os hatékonyság)","Vákuumeszköz, intracavernosus injekció","Műtéti megoldás (penisprotézis)"],"answer":["B","C","D"]},
+      {"type":"Egyetlen választás","question":"Korai magömlésben mi jellemzi a súlyos formát?","choices":["Ejakuláció 15 másodpercen belül vagy a penetráció előtt","Ejakuláció 15–30 másodpercen belül","Ejakuláció 30–60 másodpercen belül","Ejakuláció 1–2 percen belül"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"Mely adatok helyesek a korai magömlésre?","choices":["Sok férfi (20-30%) számol be „túl gyors” magömlés miatti problémáról","A diagnosztikai kritériumok szerinti prevalencia 1-3%","A diagnosztikai kritériumok szerinti prevalencia 20-30%","Általában a penetráció után 5 percen belüli ejakuláció számít korainak"],"answer":["A","B"]},
+      {"type":"Többszörös választás","question":"Mely kezelési lehetőségek szerepelnek a korai magömlésben?","choices":["Stop-start technika","Squeeze technika","Helyi érzéstelenítő krémek","Penisprotézis"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a parafíliákra?","choices":["A parafíliás érdeklődés önmagában nem zavar","Parafíliás zavarról akkor beszélünk, ha klinikailag jelentős distresszt, működésromlást vagy másoknak kárt, veszélyt okoz","Tartós, legalább 6 hónapos szexuális érdeklődésről, fantáziáról vagy viselkedésről van szó","Legalább 1 hónapos fennállás elegendő"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Melyek tartoznak a fő parafíliás zavarok közé?","choices":["Voyeurisztikus zavar","Frotteurisztikus zavar","Zoofília","Transzvesztita zavar"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mely kezelési lehetőségek szerepelnek a parafíliás zavarokban?","choices":["CBT: kognitív torzítások kezelése, relapszus-megelőzés","SSRI-k az impulzuskontroll javítására","Antiandrogének súlyos esetekben","Benzodiazepinek tartós alkalmazása"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely kritériumok szerepelnek a pedofíliás zavar diagnózisában?","choices":["A késztetések prepubertás korú (általában ≤13 éves) gyermekekre irányulnak","A személy ≥16 éves és ≥5 évvel idősebb a gyermeknél","A tünetek legalább 6 hónapig fennállnak","A pedofília önmagában azonos a pedofíliás zavarral"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a pedofíliás zavarra?","choices":["Nem minden pedofíliás egyén válik elkövetővé","A tényleges gyermekbántalmazók egy része nem pedofíliás, hanem szituatív vagy antiszociális motiváció alapján cselekszik","A gyermekkori szexuális bántalmazással való oksági kapcsolat bizonyított","Antiandrogének és GnRH-analógok csökkentik a szexuális késztetést"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mi jellemzi a problémás szerhasználatot?","choices":["Rendszeres használat","Kontrollvesztett használat","Káros következményekkel jár, gyakran függőséggel együtt","Alkalmi, kontrollált, káros következmények nélküli használat"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Melyek tartoznak a szerfüggőség tünetei közé?","choices":["A szer hatásának fokozódása változatlan adag mellett","Tolerancia","Megvonási tünetek (pl. tremor, szorongás, inszomnia)","Sóvárgás (craving)"],"answer":["B","C","D"]},
+      {"type":"Egyetlen választás","question":"Mit jelent a tolerancia szerfüggőségben?","choices":["Növekvő adagigényt","A szer abbahagyásakor jelentkező testi tüneteket","A szer iránti erős vágyat","A szerhasználat teljes kontrollját"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"Melyek szerepelnek a főbb szerkategóriák között?","choices":["Kannabisz","Nikotin","Hallucinogének","Antipszichotikumok"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely epidemiológiai adatok helyesek a szerfüggőségekre?","choices":["A felnőtt populációban a diagnosztizált esetek aránya 5,5%","Gyógyszerfüggőségeknél is egyértelmű férfi dominancia jellemző","A férfi–nő arány 2:1","Gyógyszerfüggőségeknél gyakori a női túlsúly"],"answer":["A","C","D"]},
+      {"type":"Többszörös választás","question":"Mely szer–populáció párosítások helyesek?","choices":["Alkohol – a legelterjedtebb, főként férfiaknál, minden rétegben","Kannabisz – serdülők és fiatal felnőttek","Szedatívumok/benzodiazepinek – főként középkorú és idősebb nők","Hallucinogének – főként idős, nyugdíjas korosztály"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely szer–populáció párosítások helyesek?","choices":["Opioidok – krónikus fájdalombetegek, marginális csoportok, intravénás droghasználók","Stimulánsok – nagyvárosi, fiatal, partikultúrában aktív populáció","Nikotin – erősebb prevalencia a magasabb iskolázottságú és jövedelmű populációkban","Hallucinogének – főleg egyetemi korosztály, alternatív életstílus"],"answer":["A","B","D"]},
+      {"type":"Egyetlen választás","question":"Mekkora éves globális számadat kapcsolódik az alkoholfüggőséghez, amely a májbetegségek vezető rizikótényezője és magas halálozással jár?","choices":["~250 000 fő/év","~2,5 millió fő/év","~25 millió fő/év","~500 000 fő/év"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Mely farmakoterápiás párosítások helyesek szerfüggőségekben?","choices":["Benzodiazepin – azonnali, teljes elhagyás pszichoterápia nélkül","Alkohol – naltrexon, akamprozát, diszulfirám","Opioid – metadon, buprenorfin, naltrexon","Nikotin – nikotinpótlás, vareniklin, bupropion"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Melyek tartoznak a viselkedéses függőségek tünetei közé?","choices":["Kontrollvesztés","Tolerancia: egyre több idő és energia szükséges","Megvonás-jellegű tünetek (nyugtalanság, ingerlékenység, ürességérzés)","Kötelező kísérő szerhasználat"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Melyek szerepelnek a főbb viselkedéses függőségek között?","choices":["Kleptománia","Kényszeres vásárlás (oniománia)","Munkaalkoholizmus","Sport- és testedzésfüggőség"],"answer":["B","C","D"]},
+      {"type":"Egyetlen választás","question":"A társadalom kb. hány százalékát érinti a munkaalkoholizmus?","choices":["1-2%","7-8%","25%","50%"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Mely viselkedéses függőség–populáció párosítások helyesek?","choices":["Kényszeres vásárlás – fiatal férfiak","Szerencsejáték-függőség – férfiak, alacsonyabb jövedelműek, középkorúak/idősek","(Online) játékfüggőség – tinédzser és fiatal felnőtt fiúk","Internet-/közösségimédia-függőség – tinédzser és fiatal felnőtt nők, gyakori önértékelési problémákkal"],"answer":["B","C","D"]},
+      {"type":"Többszörös választás","question":"Mely viselkedéses függőség–populáció párosítások helyesek?","choices":["Munkaalkoholizmus – felső- és középosztálybeli férfiak, teljesítményorientált szakmákban","Sport- és testedzés-függőség – fiatal férfiak, sportolók, testképzavarral társulva","Kényszeres vásárlás – középkorú nők, gyakran stressz, üresség vagy depresszív állapot oldására","Szexuális addikció – főként idős nők"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a viselkedéses függőségek kezelésére?","choices":["Specifikus gyógyszerekre vonatkozó evidencia nincs","Kísérleti szinten SSRI-k, hangulatstabilizátorok alkalmazhatók","A családterápia különösen serdülőknél fontos","Az első vonalbeli kezelés a metadon"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak a neurodiverzitás fogalmára?","choices":["Az idegrendszer fejlődésének és működésének természetes sokféleségét jelenti","Magában foglalja az autizmust, az ADHD-t, a tanulási zavarokat és a Tourette-szindrómát","Ezek az eltérések kihívásokat és erőforrásokat is hordozhatnak","Ezek az állapotok kizárólag betegségek és deficitek"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak az értelmi fogyatékosságra?","choices":["Az intellektuális és az adaptív működés jelentős, tartós hiányával jár","A tünetek a fejlődési időszakban (gyermekkor–serdülőkor) jelentkeznek","Az adaptív működés szintje fontosabb, mint az IQ","A tünetek jellemzően felnőttkorban kezdődnek"],"answer":["A","B","C"]},
+      {"type":"Egyetlen választás","question":"Min alapul az értelmi fogyatékosság súlyossági besorolása?","choices":["Az IQ-értéken","Az adaptív működés szintjén","Az életkoron","A genetikai háttéren"],"answer":["B"]},
+      {"type":"Egyetlen választás","question":"Milyen IQ-tartomány jellemzi a mérsékelt értelmi fogyatékosságot?","choices":["Kb. 50-70","Kb. 35-49","Kb. 20-34","<20"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Mely súlyossági fok–jellemző párosítások helyesek értelmi fogyatékosságban?","choices":["Enyhe – lassabb tanulás, önálló élet részben lehetséges","Mérsékelt – teljes körű gondozás, minimális kommunikáció","Súlyos – folyamatos támogatás, korlátozott kommunikáció","Igen súlyos – teljes körű gondozás, minimális kommunikáció"],"answer":["A","C","D"]},
+      {"type":"Többszörös választás","question":"Melyek az értelmi fogyatékosság prenatális rizikófaktorai?","choices":["Anyai alkoholfogyasztás (FASD)","Anyai fertőzés","Szülési oxigénhiány","Toxinok, alultápláltság"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak az értelmi fogyatékosság kezelésére?","choices":["A korai fejlesztés kognitív, nyelvi és motoros fejlesztést foglal magában","A farmakoterápia a komorbid állapotokra (ADHD, hangulatzavar, epilepszia) irányul","Enyhébb formáknál a támogatott foglalkoztatás javíthatja az életminőséget","A farmakoterápia az alapzavart gyógyítja"],"answer":["A","B","C"]},
+      {"type":"Egyetlen választás","question":"Mit jelent a spektrumzavar fogalma?","choices":["Tünetek és súlyossági fokok széles kontinuumán megjelenő, egyénenként eltérő kombinációjú klinikai állapot","Éles határú, egységes tünetképpel járó betegség","Kizárólag felnőttkorban kialakuló zavar","Kizárólag genetikai eredetű, egyetlen tünettel járó állapot"],"answer":["A"]},
+      {"type":"Többszörös választás","question":"Melyek tartoznak az autizmus spektrum zavar tünetei közé?","choices":["Tartós hallucinációk","Echolália","Szenzoros hiper- vagy hiporeaktivitás","Egyoldalú beszélgetés, a kölcsönösség hiánya"],"answer":["B","C","D"]},
+      {"type":"Egyetlen választás","question":"Mi alapján különíthetők el az autizmus spektrum zavar szintjei?","choices":["Az IQ alapján","A támogatási szükséglet alapján","Az életkor alapján","A diagnózis időpontja alapján"],"answer":["B"]},
+      {"type":"Többszörös választás","question":"Mely epidemiológiai adatok helyesek az autizmus spektrum zavarra?","choices":["Prevalenciája a népességben 1-2%","A fiú–lány arány 2:1","Lányoknál gyakran aluldiagnosztizált, főleg magas funkcionálás esetén","Az esetek 30-40%-ában értelmi fogyatékossággal jár együtt"],"answer":["A","C","D"]},
+      {"type":"Egyetlen választás","question":"Mekkora az autizmus spektrum zavar genetikai heritabilitása?","choices":["20-30%","40-50%","60-90%","95-100%"],"answer":["C"]},
+      {"type":"Többszörös választás","question":"Melyek szerepelnek az autizmus spektrum zavar prenatális és perinatális rizikófaktorai között?","choices":["Idősebb szülői életkor","Valproát-expozíció","Koraszülés, alacsony születési súly","Magas születési súly"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak az autizmus spektrum zavar kezelésére?","choices":["Az ABA rendelkezik a legerősebb evidenciabázissal","Alternatív és augmentatív kommunikáció (pl. PECS) alkalmazható","A farmakoterápia csak a társuló tünetekre irányul","A farmakoterápia az alaptünetek gyógyítására szolgál"],"answer":["A","B","C"]},
+      {"type":"Többszörös választás","question":"Melyek tartoznak az ADHD hiperaktivitás–impulzivitás tünetei közé?","choices":["Mások félbeszakítása","Túlzott beszéd","Feledékenység","Türelmetlenség"],"answer":["A","B","D"]},
+      {"type":"Többszörös választás","question":"Mely prevalenciaadatok helyesek az ADHD-ra?","choices":["Gyermekeknél 5-7%","Felnőtteknél 2-3%","Felnőtteknél kb. 10%","Gyermekeknél kb. 25%"],"answer":["A","B"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak az ADHD nemi különbségeire?","choices":["Gyermekkorban a fiú–lány arány 2:1","Felnőttkorban a férfi–nő arány 1,6:1","Fiúknál gyakrabban a hiperaktív/impulzív forma jelenik meg","Lányoknál gyakrabban a hiperaktív/impulzív forma jelenik meg"],"answer":["A","B","C"]},
+      {"type":"Egyetlen választás","question":"Mekkora az ADHD genetikai heritabilitása?","choices":["30-40%","50%","70-80%","95%"],"answer":["C"]},
+      {"type":"Többszörös választás","question":"Mely állítások igazak az ADHD etiológiájára és kezelésére?","choices":["A CBT kizárólag kisgyermekeknél alkalmazható","A farmakoterápiában a pszichostimulánsok és a nem stimulánsok rendelkeznek a legerősebb evidenciával","A szülőtréning (PMT) és a tanári tréning a pszichoterápiás lehetőségek része","Neurobiológiai jellemző a késleltetett agykérgi érés, valamint a dopaminerg és noradrenerg rendszerek eltérése"],"answer":["B","C","D"]},
+      {"type":"Egyetlen választás","question":"Az esetek kb. hány százalékában perzisztálnak jelentős mértékben az ADHD tünetei felnőttkorra?","choices":["10-20%","30-40%","65-70%","100%"],"answer":["C"]}
+    ];
+
+      const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const $ = (id) => document.getElementById(id);
+
+      // ---------- Storage (fails silently where localStorage is blocked) ----------
+
+      const store = {
+        get(key, fallback) {
+          try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+        },
+        set(key, value) {
+          try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+        },
+      };
+
+      // ---------- Questions ----------
+
+      // A short fingerprint of the question, so saved progress survives edits to other questions
+      function fingerprint(text) {
+        let h = 5381;
+        for (const ch of text) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0;
+        return h.toString(36);
+      }
+
+      // Accepts { type, question, choices, answer } and the older
+      // { question: "<b>Type</b><br> Text", choices: ["A – ..."], answer: ["A"] }
+      function normalize(raw) {
+        let label = raw.type || "";
+        let text = raw.question;
+        const legacy = text.match(/^\s*<b>(.*?)<\/b>\s*(?:<br\s*\/?>)?\s*([\s\S]*)$/);
+        if (legacy) [label, text] = [label || legacy[1], legacy[2]];
+
+        const PREFIX = /^([A-Z])\s+[–-]\s+([\s\S]*)$/;
+        const hasPrefixes = raw.choices.length > 0 && raw.choices.every((c) => PREFIX.test(c));
+
+        const answers = new Set(raw.answer);
+        const options = raw.choices.map((choice, i) => {
+          const prefixed = hasPrefixes ? choice.match(PREFIX) : null;
+          const key = prefixed ? prefixed[1] : LETTERS[i];
+          const optionText = prefixed ? prefixed[2] : choice;
+          return { text: optionText, correct: answers.has(key) || answers.has(choice) || answers.has(optionText) };
+        });
+
+        const texts = options.map((o) => o.text);
+        return {
+          id: fingerprint(label + text + texts.join("|")),
+          label,
+          text,
+          options,
+          trueFalse: texts.length === 2 && texts.includes("Igaz") && texts.includes("Hamis"),
+        };
+      }
+
+      const questions = RAW_QUESTIONS.map(normalize);
+
+      function shuffle(list) {
+        const a = [...list];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      // ---------- State ----------
+
+      const SETTINGS_KEY = STORAGE_KEY + "_settings";
+      const settings = Object.assign(
+        { count: 20, time: 60, shuffle: false, practice: false },
+        store.get(SETTINGS_KEY, {})
+      );
+      // Only string ids count; older pages stored question indexes
+      const mastered = new Set(store.get(STORAGE_KEY, []).filter((id) => typeof id === "string"));
+      const saveMastered = () => store.set(STORAGE_KEY, [...mastered]);
+
+      let round = null;   // { items: [{ q, options, picked, status }], index }
+      let timer = null;
+      let timeLeft = 0;
+
+      function show(screen) {
+        for (const id of ["startScreen", "quizScreen", "resultScreen"]) $(id).hidden = id !== screen;
+        window.scrollTo(0, 0);
+      }
+
+      // ---------- Start screen ----------
+
+      function renderStart() {
+        const known = questions.filter((q) => mastered.has(q.id)).length;
+        $("progressText").textContent = `${known} / ${questions.length} kérdés elsajátítva`;
+        $("progressBar").style.width = `${(known / questions.length) * 100}%`;
+        $("resetBtn").hidden = known === 0;
+        $("resetBtn").textContent = "Haladás törlése";
+        stopTimer();
+
+        $("countInput").max = questions.length;
+        $("countInput").value = Math.min(settings.count, questions.length);
+        $("timeInput").value = settings.time;
+        $("shuffleInput").checked = settings.shuffle;
+        $("practiceInput").checked = settings.practice;
+        show("startScreen");
+      }
+
+      // Buttons that need a second click, so they can't be triggered by accident
+      const CONFIRM = "Biztosan? Kattints újra";
+      function confirmTwice(button, label, action) {
+        button.textContent = label;
+        button.onclick = () => {
+          if (button.textContent !== CONFIRM) button.textContent = CONFIRM;
+          else action();
+        };
+      }
+
+      confirmTwice($("resetBtn"), "Haladás törlése", () => {
+        mastered.clear();
+        saveMastered();
+        renderStart();
+      });
+
+      $("startForm").onsubmit = (event) => {
+        event.preventDefault();
+        settings.count = Math.max(1, Math.min(questions.length, parseInt($("countInput").value) || 20));
+        settings.time = Math.max(0, Math.min(600, parseInt($("timeInput").value) || 0));
+        settings.shuffle = $("shuffleInput").checked;
+        settings.practice = $("practiceInput").checked;
+        store.set(SETTINGS_KEY, settings);
+
+        // Questions not yet mastered come first
+        const fresh = shuffle(questions.filter((q) => !mastered.has(q.id)));
+        const known = shuffle(questions.filter((q) => mastered.has(q.id)));
+        startRound([...fresh, ...known].slice(0, settings.count));
+      };
+
+      // ---------- Quiz ----------
+
+      function startRound(list) {
+        round = {
+          index: 0,
+          items: list.map((q) => ({
+            q,
+            options: settings.shuffle && !q.trueFalse ? shuffle(q.options) : q.options,
+            picked: new Set(),
+            status: null,
+          })),
+        };
+        show("quizScreen");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const item = round.items[round.index];
+        $("counter").textContent = `${round.index + 1} / ${round.items.length}`;
+        $("qLabel").textContent = item.q.label;
+        $("qText").textContent = item.q.text;
+        $("feedback").hidden = true;
+        $("options").classList.remove("answered");
+        $("options").replaceChildren(
+          ...item.options.map((option, i) => {
+            const row = document.createElement("label");
+            row.className = "option";
+            const box = document.createElement("input");
+            box.type = "checkbox";
+            box.onchange = () => {
+              box.checked ? item.picked.add(option) : item.picked.delete(option);
+              row.classList.toggle("selected", box.checked);
+            };
+            row.append(box);
+            if (!item.q.trueFalse) {
+              const letter = document.createElement("span");
+              letter.className = "letter";
+              letter.textContent = LETTERS[i];
+              row.append(letter);
+            }
+            const text = document.createElement("span");
+            text.textContent = option.text;
+            row.append(text);
+            option.row = row;
+            return row;
+          })
+        );
+        $("quitBtn").textContent = "Újrakezdés";
+        $("mainBtn").textContent = "Válasz beküldése";
+        $("mainBtn").onclick = () => submit(false);
+        startTimer();
+      }
+
+      function submit(timedOut) {
+        stopTimer();
+        const item = round.items[round.index];
+        const correct = item.options.filter((o) => o.correct);
+        const hits = correct.filter((o) => item.picked.has(o)).length;
+        const allRight = hits === correct.length && item.picked.size === correct.length;
+
+        if (timedOut) item.status = "timeout";
+        else if (allRight) item.status = "correct";
+        else if (hits > 0) item.status = "partial";
+        else item.status = "wrong";
+
+        if (item.status === "correct") {
+          mastered.add(item.q.id);
+          saveMastered();
+        }
+
+        if (settings.practice) showFeedback(item);
+        else next();
+      }
+
+      function showFeedback(item) {
+        $("options").classList.add("answered");
+        for (const option of item.options) {
+          const picked = item.picked.has(option);
+          option.row.querySelector("input").disabled = true;
+          option.row.classList.remove("selected");
+          if (option.correct && picked) option.row.classList.add("is-correct");
+          else if (option.correct) option.row.classList.add("is-missed");
+          else if (picked) option.row.classList.add("is-wrong");
+        }
+        const messages = {
+          correct: ["Helyes!", "--good"],
+          partial: ["Részben helyes", "--warn"],
+          wrong: ["Helytelen", "--bad"],
+          timeout: ["Lejárt az idő", "--bad"],
+        };
+        const [message, color] = messages[item.status];
+        $("feedback").textContent = message;
+        $("feedback").style.color = `var(${color})`;
+        $("feedback").hidden = false;
+
+        const last = round.index === round.items.length - 1;
+        $("mainBtn").textContent = last ? "Eredmények" : "Következő";
+        $("mainBtn").onclick = next;
+      }
+
+      function next() {
+        round.index++;
+        if (round.index < round.items.length) showQuestion();
+        else showResults();
+      }
+
+      // ---------- Timer ----------
+
+      function startTimer() {
+        stopTimer();
+        const off = settings.time === 0;
+        $("timerBar").hidden = off;
+        $("timerText").hidden = off;
+        if (off) return;
+        timeLeft = settings.time;
+        renderTimer();
+        timer = setInterval(() => {
+          timeLeft--;
+          renderTimer();
+          if (timeLeft <= 0) submit(true);
+        }, 1000);
+      }
+
+      function stopTimer() {
+        clearInterval(timer);
+        timer = null;
+      }
+
+      function renderTimer() {
+        $("timerText").textContent = `${timeLeft} mp`;
+        $("timerBar").firstElementChild.style.width = `${(timeLeft / settings.time) * 100}%`;
+        $("quizScreen").classList.toggle("low", timeLeft <= 10);
+      }
+
+      // ---------- Results ----------
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function line(kind, icon, text) {
+        const row = el("div", "line " + kind);
+        row.append(el("b", "", icon), el("span", "", text));
+        return row;
+      }
+
+      function showResults() {
+        const items = round.items;
+        const score = items.filter((i) => i.status === "correct").length;
+        const percent = Math.round((score / items.length) * 100);
+        const level = percent >= 90 ? "excellent" : percent >= 70 ? "good" : "needs-work";
+        const message = { excellent: "Kiváló teljesítmény!", good: "Jó munka!", "needs-work": "Több gyakorlás szükséges" }[level];
+        const circumference = 2 * Math.PI * 60;
+
+        const card = $("scoreCard");
+        card.innerHTML = `
+          <div class="ring">
+            <svg viewBox="0 0 140 140">
+              <circle class="track" cx="70" cy="70" r="60"/>
+              <circle class="${level}" cx="70" cy="70" r="60" stroke-linecap="round"
+                      stroke-dasharray="${circumference}" stroke-dashoffset="${circumference * (1 - score / items.length)}"/>
+            </svg>
+            <div class="ring-text"><strong>${score}/${items.length}</strong><span class="muted">${percent}%</span></div>
+          </div>
+          <div class="score-message">${message}</div>`;
+
+        const actions = el("div", "actions");
+        const mistakes = items.filter((i) => i.status !== "correct").map((i) => i.q);
+        if (mistakes.length) {
+          const retry = el("button", "", `Hibák újra (${mistakes.length})`);
+          retry.onclick = () => startRound(shuffle(mistakes));
+          actions.append(retry);
+        }
+        const again = el("button", "secondary", "Új teszt");
+        again.onclick = renderStart;
+        actions.append(again);
+        card.append(actions);
+
+        $("review").replaceChildren(...items.map(reviewCard));
+        show("resultScreen");
+      }
+
+      function reviewCard(item, index) {
+        const card = el("div", "card");
+        const head = el("div", "review-head");
+        const title = el("div");
+        title.append(el("div", "label", item.q.label), el("div", "", item.q.text));
+        head.append(el("span", "badge " + item.status, index + 1), title);
+        card.append(head);
+
+        const name = (option) => (item.q.trueFalse ? "" : LETTERS[item.options.indexOf(option)] + " – ") + option.text;
+
+        card.append(el("div", "section-title", "A te válaszod"));
+        if (item.status === "timeout") card.append(line("bad", "✗", "Lejárt az idő"));
+        else if (item.picked.size === 0) card.append(line("bad", "✗", "Nincs válasz"));
+        for (const option of item.options) {
+          const picked = item.picked.has(option);
+          if (picked && option.correct) card.append(line("good", "✓", name(option)));
+          else if (picked) card.append(line("bad", "✗", name(option)));
+          else if (option.correct && item.status !== "timeout" && item.picked.size) card.append(line("warn", "!", name(option) + " (kimaradt)"));
+        }
+
+        const correct = item.options.filter((o) => o.correct);
+        card.append(el("div", "section-title", correct.length > 1 ? "Helyes válaszok" : "Helyes válasz"));
+        for (const option of correct) card.append(line("good", "✓", name(option)));
+        return card;
+      }
+
+      // Leave the current round and go back to the start screen
+      confirmTwice($("quitBtn"), "Újrakezdés", renderStart);
+
+      renderStart();
+    </script>
+  </body>
+</html>
